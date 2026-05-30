@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NKZ Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--orange:#ff6200;--orange2:#ff8c00;--orange-dim:rgba(255,98,0,0.15);--orange-glow:rgba(255,98,0,0.35);--cyan:#00e5ff;--cyan-dim:rgba(0,229,255,0.1);--green:#00e676;--green-dim:rgba(0,230,118,0.1);--purple:#a78bfa;--bg:#05070d;--bg2:#080b14;--surface:rgba(255,255,255,0.03);--surface2:rgba(255,255,255,0.06);--surface3:rgba(255,255,255,0.09);--border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);--border3:rgba(255,255,255,0.18);--text:#eef2ff;--muted:#6b7694;--muted2:#9ba3c4;--r-xs:8px;--r-sm:12px;--r-md:16px;--r-lg:22px;--r-xl:28px;--ease:cubic-bezier(0.4,0,0.2,1);--spring:cubic-bezier(0.34,1.56,0.64,1);}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;position:relative;}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 10% -10%,rgba(255,98,0,0.09) 0%,transparent 55%),radial-gradient(ellipse 60% 50% at 90% 100%,rgba(0,229,255,0.06) 0%,transparent 55%),radial-gradient(ellipse 50% 40% at 50% 50%,rgba(167,139,250,0.04) 0%,transparent 60%),radial-gradient(ellipse 30% 30% at 80% 20%,rgba(255,98,0,0.04) 0%,transparent 60%);pointer-events:none;z-index:0;animation:meshPulse 8s ease-in-out infinite alternate;}
+@keyframes meshPulse{0%{opacity:0.7;}100%{opacity:1;}}
+body::after{content:"";position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.012'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.5;}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.star{position:absolute;width:1.5px;height:1.5px;background:white;border-radius:50%;opacity:0;animation:twinkle var(--d) var(--dl) infinite;}
+@keyframes twinkle{0%,100%{opacity:0;}50%{opacity:var(--p);}}
+.orb{position:fixed;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0;animation:orbFloat var(--od) var(--odel) ease-in-out infinite alternate;}
+.orb1{width:200px;height:200px;background:radial-gradient(circle,rgba(255,98,0,0.08),transparent 70%);top:-50px;left:-50px;}
+.orb2{width:250px;height:250px;background:radial-gradient(circle,rgba(0,229,255,0.05),transparent 70%);bottom:-80px;right:-60px;}
+.orb3{width:150px;height:150px;background:radial-gradient(circle,rgba(167,139,250,0.05),transparent 70%);top:40%;left:30%;}
+@keyframes orbFloat{0%{transform:translate(0,0) scale(1);}100%{transform:translate(20px,15px) scale(1.1);}}
+.app{width:100%;max-width:430px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;position:relative;z-index:10;}
+.status-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 22px 0;font-size:12px;font-family:'Syne',sans-serif;font-weight:600;}
+.s-time{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;}
+.s-right{display:flex;align-items:center;gap:7px;}
+.s-dot{width:6px;height:6px;background:var(--cyan);border-radius:50%;box-shadow:0 0 8px var(--cyan),0 0 14px rgba(0,229,255,0.3);animation:pulse-dot 2s ease-in-out infinite;}
+@keyframes pulse-dot{0%,100%{box-shadow:0 0 6px var(--cyan);}50%{box-shadow:0 0 14px var(--cyan),0 0 24px rgba(0,229,255,0.4);}}
+.s-label{font-size:10px;color:var(--muted2);letter-spacing:0.8px;}
+.top-nav{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 6px;position:relative;z-index:50;}
+.nav-left{display:flex;align-items:center;gap:10px;}
+.hbg{width:42px;height:42px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4.5px;cursor:pointer;transition:all .25s var(--spring);position:relative;overflow:hidden;}
+.hbg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,var(--orange-glow),transparent 70%);opacity:0;transition:opacity .25s;}
+.hbg:active{transform:scale(0.93);}
+.hbg.open{background:var(--orange-dim);border-color:rgba(255,98,0,0.4);}
+.hbg.open::after{opacity:1;}
+.hb{width:16px;height:2px;background:var(--text);border-radius:2px;transition:.3s var(--ease);transform-origin:center;}
+.hb:nth-child(2){width:10px;align-self:flex-start;margin-left:12px;}
+.hbg.open .hb:nth-child(1){transform:rotate(45deg) translate(4px,4px);}
+.hbg.open .hb:nth-child(2){opacity:0;transform:translateX(-10px);}
+.hbg.open .hb:nth-child(3){transform:rotate(-45deg) translate(4px,-4px);}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;letter-spacing:-0.5px;line-height:1;}
+.logo-n{color:var(--text);}
+.logo-k{color:var(--orange);text-shadow:0 0 20px rgba(255,98,0,0.5);}
+.logo-z{color:var(--text);}
+.logo-store{color:var(--muted);font-weight:400;font-size:15px;}
+.logo-tag{font-size:9px;color:var(--muted);font-weight:600;letter-spacing:1.2px;text-transform:uppercase;margin-top:1px;}
+.avatar-pill{display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border2);border-radius:50px;padding:4px 12px 4px 4px;cursor:pointer;transition:all .22s var(--ease);}
+.avatar-pill:active{transform:scale(0.96);}
+.av-circle{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--orange) 0%,#c44d00 100%);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:white;flex-shrink:0;box-shadow:0 0 12px rgba(255,98,0,0.3);}
+.av-name{font-size:12px;font-weight:500;color:var(--text);max-width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.av-dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 6px var(--green);flex-shrink:0;animation:pulse-dot 2.5s ease-in-out infinite 0.5s;}
+.dd-wrap{position:absolute;top:calc(100% + 4px);left:18px;width:225px;background:rgba(6,9,18,0.97);border:1px solid var(--border2);border-radius:var(--r-lg);overflow:hidden;z-index:200;transform-origin:top left;transform:scale(0.88) translateY(-10px);opacity:0;pointer-events:none;transition:transform .25s var(--spring),opacity .2s;backdrop-filter:blur(24px);box-shadow:0 20px 50px rgba(0,0,0,0.75),0 0 0 1px rgba(255,255,255,0.03) inset;}
+.dd-wrap.open{transform:scale(1) translateY(0);opacity:1;pointer-events:all;}
+.dd-head{padding:12px 16px 9px;font-size:9px;font-family:'Syne',sans-serif;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);}
+.dd-item{width:100%;background:none;border:none;color:var(--text);padding:11px 16px;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .15s,color .15s;position:relative;}
+.dd-item::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:2px;height:0;background:var(--orange);border-radius:2px;transition:height .2s var(--ease);}
+.dd-item:hover::before{height:60%;}
+.dd-item:active{background:var(--orange-dim);}
+.dd-item:hover{background:rgba(255,255,255,0.03);color:var(--text);}
+.dd-ico{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.dd-item.red{color:#ff6b6b;}
+.dd-item.red:hover{background:rgba(255,107,107,0.05);}
+.dd-sep{height:1px;background:var(--border);margin:3px 0;}
+.content{flex:1;padding:6px 16px 40px;position:relative;}
+.screen{display:none;flex-direction:column;opacity:0;transform:translateY(18px) scale(0.99);transition:opacity .35s var(--ease),transform .35s var(--ease);}
+.screen.active{display:flex;opacity:1;transform:translateY(0) scale(1);}
+.card{background:linear-gradient(135deg,rgba(255,255,255,0.04) 0%,rgba(255,255,255,0.02) 100%);border:1px solid var(--border2);border-radius:var(--r-lg);padding:20px;margin-bottom:14px;position:relative;overflow:hidden;backdrop-filter:blur(10px);}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.1),transparent);}
+.seg-wrap{display:flex;background:rgba(0,0,0,0.5);border-radius:var(--r-sm);padding:3px;margin-bottom:20px;border:1px solid var(--border);gap:2px;}
+.seg-btn{flex:1;background:none;border:none;color:var(--muted);padding:11px;font-size:13px;font-weight:700;font-family:'Syne',sans-serif;border-radius:9px;cursor:pointer;transition:all .25s var(--spring);letter-spacing:.3px;position:relative;overflow:hidden;}
+.seg-btn.active{background:linear-gradient(135deg,rgba(255,98,0,0.2),rgba(255,98,0,0.1));color:var(--text);border:1px solid rgba(255,98,0,0.3);box-shadow:0 2px 12px rgba(255,98,0,0.15),inset 0 1px 0 rgba(255,255,255,0.08);}
+.lbl{display:block;font-size:10px;font-weight:700;color:var(--muted2);letter-spacing:.8px;text-transform:uppercase;margin-bottom:7px;font-family:'Syne',sans-serif;}
+.inp{width:100%;padding:14px 16px;background:rgba(0,0,0,0.45);border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--text);font-size:15px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s,background .2s;-webkit-appearance:none;}
+.inp:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-dim),0 0 20px rgba(255,98,0,0.08);background:rgba(0,0,0,0.55);}
+.inp::placeholder{color:var(--muted);}
+.inp-sm{width:100%;padding:11px 14px;background:rgba(0,0,0,0.4);border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;}
+.inp-sm:focus{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange-dim);}
+.inp-sm::placeholder{color:var(--muted);}
+.field{margin-bottom:14px;}
+.field-sm{margin-bottom:9px;}
+.btn{width:100%;padding:16px;border:none;border-radius:var(--r-sm);font-size:13px;font-weight:700;font-family:'Syne',sans-serif;letter-spacing:.5px;cursor:pointer;transition:all .2s var(--ease);text-align:center;text-transform:uppercase;display:block;text-decoration:none;position:relative;overflow:hidden;}
+.btn::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,0.15),transparent 60%);opacity:0;transition:opacity .3s;}
+.btn:active::after{opacity:1;}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:linear-gradient(135deg,var(--orange) 0%,#d44900 100%);color:white;box-shadow:0 4px 24px rgba(255,98,0,0.3),inset 0 1px 0 rgba(255,255,255,0.15);}
+.btn-primary:hover{box-shadow:0 6px 30px rgba(255,98,0,0.4);}
+.btn-cyan{background:linear-gradient(135deg,#00e5ff 0%,#00b0cc 100%);color:#020b10;box-shadow:0 4px 22px rgba(0,229,255,0.2),inset 0 1px 0 rgba(255,255,255,0.2);}
+.btn-green{background:linear-gradient(135deg,#00e676 0%,#00b85e 100%);color:#020f07;box-shadow:0 4px 22px rgba(0,230,118,0.22),inset 0 1px 0 rgba(255,255,255,0.2);}
+.btn-purple{background:linear-gradient(135deg,#a78bfa 0%,#7c3aed 100%);color:white;box-shadow:0 4px 22px rgba(167,139,250,0.22),inset 0 1px 0 rgba(255,255,255,0.15);}
+.btn-ghost{background:transparent;color:var(--muted);font-size:12px;letter-spacing:0;text-transform:none;font-family:'DM Sans',sans-serif;font-weight:500;}
+.btn-ghost:hover{color:var(--muted2);}
+.btn-slate{background:rgba(55,65,90,0.35);color:var(--muted2);border:1px solid var(--border2);font-weight:600;font-size:13px;}
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt16{margin-top:16px;}
+.mb8{margin-bottom:8px;}.mb12{margin-bottom:12px;}.mb16{margin-bottom:16px;}
+.pg-title{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:var(--text);margin-bottom:5px;line-height:1.2;}
+.pg-sub{font-size:13px;color:var(--muted2);margin-bottom:20px;line-height:1.5;}
+.gradient-text{background:linear-gradient(135deg,var(--orange) 0%,var(--orange2) 50%,#ffcc00 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.err{font-size:12px;color:#ff6b6b;font-weight:600;margin-bottom:12px;display:none;padding:11px 14px;background:rgba(255,107,107,0.07);border-radius:var(--r-sm);border:1px solid rgba(255,107,107,0.18);animation:shakeErr 0.3s ease;}
+@keyframes shakeErr{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+.succ{font-size:12px;color:#34d399;font-weight:600;margin-bottom:12px;display:none;padding:11px 14px;background:rgba(16,185,129,0.08);border-radius:var(--r-sm);border:1px solid rgba(16,185,129,0.18);}
+.delivery-banner{background:linear-gradient(135deg,rgba(0,230,118,0.10) 0%,rgba(0,230,118,0.04) 100%);border:1px solid rgba(0,230,118,0.28);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;}
+.delivery-banner::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,230,118,0.5),transparent);}
+.delivery-icon{width:42px;height:42px;min-width:42px;background:rgba(0,230,118,0.12);border:1px solid rgba(0,230,118,0.25);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:22px;}
+.delivery-text{flex:1;}
+.delivery-title{font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:var(--green);margin-bottom:2px;letter-spacing:0.2px;}
+.delivery-sub{font-size:11px;color:var(--muted2);line-height:1.4;}
+.delivery-badge{background:rgba(0,230,118,0.15);border:1px solid rgba(0,230,118,0.3);border-radius:50px;padding:4px 10px;font-size:10px;font-weight:800;font-family:'Syne',sans-serif;color:var(--green);white-space:nowrap;letter-spacing:0.5px;flex-shrink:0;box-shadow:0 0 12px rgba(0,230,118,0.15);animation:pulseBadge 2s ease-in-out infinite;}
+@keyframes pulseBadge{0%,100%{box-shadow:0 0 8px rgba(0,230,118,0.15);}50%{box-shadow:0 0 18px rgba(0,230,118,0.35);}}
+.apk-download-section{background:linear-gradient(135deg,rgba(167,139,250,0.09) 0%,rgba(167,139,250,0.03) 100%);border:1px solid rgba(167,139,250,0.22);border-radius:var(--r-lg);padding:18px;margin-bottom:14px;position:relative;overflow:hidden;}
+.apk-download-section::before{content:"";position:absolute;top:0;left:5%;right:5%;height:1px;background:linear-gradient(90deg,transparent,rgba(167,139,250,0.5),transparent);}
+.apk-header{display:flex;align-items:center;gap:12px;margin-bottom:13px;}
+.apk-icon{width:44px;height:44px;background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.25);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.apk-label-title{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:var(--purple);margin-bottom:2px;}
+.apk-label-sub{font-size:11px;color:var(--muted2);}
+.apk-timer-wrap{display:none;flex-direction:column;align-items:center;gap:10px;padding:14px 0 4px;}
+.apk-timer-bar-bg{width:100%;height:6px;background:rgba(167,139,250,0.15);border-radius:4px;overflow:hidden;}
+.apk-timer-bar{height:100%;background:linear-gradient(90deg,var(--purple),#c4b5fd);border-radius:4px;width:100%;transition:width 1s linear;box-shadow:0 0 8px rgba(167,139,250,0.4);}
+.apk-timer-text{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--purple);letter-spacing:0.3px;}
+.apk-timer-countdown{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;color:var(--text);letter-spacing:-1px;}
+.btn-apk{background:linear-gradient(135deg,#a78bfa 0%,#7c3aed 100%);color:white;box-shadow:0 4px 22px rgba(167,139,250,0.25),inset 0 1px 0 rgba(255,255,255,0.15);font-size:13px;}
+.btn-apk:hover{box-shadow:0 6px 28px rgba(167,139,250,0.4);}
+.btn-apk-ready{background:linear-gradient(135deg,#00e676 0%,#00b85e 100%);color:#020f07;box-shadow:0 4px 22px rgba(0,230,118,0.25),inset 0 1px 0 rgba(255,255,255,0.2);font-size:13px;animation:readyPulse 1.5s ease-in-out infinite;}
+@keyframes readyPulse{0%,100%{box-shadow:0 4px 22px rgba(0,230,118,0.25);}50%{box-shadow:0 4px 32px rgba(0,230,118,0.5);}}
+.product-card{background:linear-gradient(160deg,rgba(255,98,0,0.06) 0%,rgba(0,0,0,0.3) 60%,rgba(0,229,255,0.04) 100%);border:1px solid var(--border2);border-radius:var(--r-xl);padding:28px 20px 24px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden;}
+.product-card::before{content:"";position:absolute;top:0;left:5%;right:5%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,98,0,0.7),transparent);}
+.product-card::after{content:"";position:absolute;bottom:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(0,229,255,0.3),transparent);}
+.prod-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:180px;height:180px;background:radial-gradient(circle,rgba(255,98,0,0.08),transparent 70%);pointer-events:none;}
+.prod-emoji{font-size:48px;margin-bottom:14px;display:block;filter:drop-shadow(0 0 20px rgba(255,98,0,0.5));animation:emojiFloat 3s ease-in-out infinite;}
+@keyframes emojiFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.prod-badge{display:inline-flex;align-items:center;gap:5px;background:var(--cyan-dim);color:var(--cyan);font-size:10px;font-weight:700;font-family:'Syne',sans-serif;letter-spacing:.8px;padding:5px 14px;border-radius:50px;border:1px solid rgba(0,229,255,0.2);margin-bottom:14px;text-transform:uppercase;box-shadow:0 0 16px rgba(0,229,255,0.08);}
+.prod-badge::before{content:"";width:5px;height:5px;background:var(--cyan);border-radius:50%;box-shadow:0 0 6px var(--cyan);}
+.prod-name{font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:var(--text);margin-bottom:10px;}
+.prod-price{font-family:'Syne',sans-serif;font-weight:800;font-size:42px;color:white;letter-spacing:-2px;line-height:1;}
+.prod-price-label{font-size:11px;color:var(--muted2);margin-top:5px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;}
+.why-section{margin-bottom:16px;}
+.why-title{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:var(--text);margin-bottom:11px;display:flex;align-items:center;gap:6px;}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.why-card{background:linear-gradient(135deg,rgba(255,255,255,0.04) 0%,rgba(255,255,255,0.02) 100%);border:1px solid var(--border);border-radius:var(--r-md);padding:15px 13px;display:flex;flex-direction:column;gap:6px;transition:all .25s var(--ease);cursor:default;position:relative;overflow:hidden;}
+.why-card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.08),transparent);opacity:0;transition:opacity .25s;}
+.why-card:hover::before{opacity:1;}
+.why-card:hover{border-color:var(--border3);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.3);}
+.why-icon{font-size:22px;}
+.why-label{font-family:'Syne',sans-serif;font-weight:700;font-size:11px;color:var(--text);}
+.why-desc{font-size:11px;color:var(--muted);line-height:1.4;}
+.trust-bar{display:flex;align-items:center;justify-content:center;gap:18px;background:linear-gradient(135deg,rgba(0,230,118,0.07),rgba(0,230,118,0.03));border:1px solid rgba(0,230,118,0.15);border-radius:var(--r-md);padding:11px 16px;margin-bottom:16px;}
+.trust-item{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--green);font-family:'Syne',sans-serif;}
+.dl-banner{background:linear-gradient(135deg,rgba(0,229,255,0.09) 0%,rgba(0,229,255,0.03) 100%);border:1px solid rgba(0,229,255,0.2);border-radius:var(--r-lg);padding:18px;margin-bottom:16px;display:flex;align-items:center;gap:14px;text-decoration:none;transition:all .25s var(--ease);position:relative;overflow:hidden;}
+.dl-banner::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 50%,rgba(0,229,255,0.05),transparent 60%);}
+.dl-banner:active{transform:scale(0.98);}
+.dl-icon{width:48px;height:48px;background:var(--cyan-dim);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;border:1px solid rgba(0,229,255,0.2);animation:emojiFloat 2.5s ease-in-out infinite;}
+.dl-text{flex:1;}
+.dl-title{font-weight:700;font-size:14px;color:var(--cyan);font-family:'Syne',sans-serif;margin-bottom:2px;}
+.dl-sub{font-size:11px;color:var(--muted2);}
+.dl-arrow{color:var(--cyan);font-size:22px;flex-shrink:0;}
+.sec-head{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;font-family:'Syne',sans-serif;}
+.t-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.adm-table{width:100%;border-collapse:collapse;font-size:12px;min-width:300px;}
+.adm-table th{text-align:left;color:var(--muted);font-weight:700;font-family:'Syne',sans-serif;font-size:10px;letter-spacing:.5px;text-transform:uppercase;padding:7px 7px 10px;}
+.adm-table td{padding:10px 7px;border-top:1px solid var(--border);vertical-align:middle;color:var(--text);}
+.badge{padding:3px 9px;border-radius:6px;font-size:10px;font-weight:700;white-space:nowrap;}
+.b-done{background:rgba(16,185,129,.14);color:#34d399;border:1px solid rgba(16,185,129,.22);}
+.b-wait{background:rgba(239,68,68,.14);color:#f87171;border:1px solid rgba(239,68,68,.22);}
+.b-rev{background:rgba(234,179,8,.14);color:#facc15;border:1px solid rgba(234,179,8,.22);}
+.rel-btn{padding:5px 10px;border:none;border-radius:7px;font-size:10px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.rel-btn:active{opacity:.7;transform:scale(0.95);}
+.rb-green{background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(16,185,129,.28);}
+.rb-red{background:rgba(239,68,68,.18);color:#f87171;border:1px solid rgba(239,68,68,.28);}
+.rb-slate{background:rgba(71,85,105,.3);color:var(--muted);border:1px solid var(--border2);}
+.overlay{position:fixed;inset:0;background:rgba(2,4,12,.88);backdrop-filter:blur(18px);display:flex;align-items:flex-end;justify-content:center;z-index:300;padding:0;opacity:0;pointer-events:none;transition:opacity .3s var(--ease);}
+.overlay.open{opacity:1;pointer-events:all;}
+.modal{width:100%;max-width:430px;background:linear-gradient(180deg,rgba(8,11,22,.99) 0%,rgba(6,8,18,1) 100%);border-radius:var(--r-xl) var(--r-xl) 0 0;border:1px solid var(--border2);border-bottom:none;padding:24px 20px 48px;transform:translateY(35px);transition:transform .38s var(--spring);box-shadow:0 -24px 60px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,0.03) inset;position:relative;overflow:hidden;max-height:90vh;overflow-y:auto;}
+.modal::before{content:"";position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.1),transparent);}
+.overlay.open .modal{transform:translateY(0);}
+.modal-handle{width:38px;height:4px;background:rgba(255,255,255,0.12);border-radius:2px;margin:0 auto 20px;}
+.modal-title{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;color:var(--text);margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--muted2);margin-bottom:20px;}
+.info-box{background:rgba(255,255,255,0.03);border:1px solid var(--border2);border-radius:var(--r-md);padding:2px 16px;margin-bottom:18px;}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.info-row:last-child{border-bottom:none;}
+.ir-label{color:var(--muted);font-weight:500;}
+.ir-val{color:var(--text);font-weight:600;text-align:right;max-width:60%;word-break:break-all;}
+.pix-box{background:rgba(0,0,0,.5);border:1px solid var(--border2);border-radius:var(--r-sm);padding:16px;font-family:monospace;font-size:12px;color:var(--muted2);word-break:break-all;line-height:1.6;margin:16px 0;position:relative;}
+.pix-copied{position:absolute;top:9px;right:9px;background:rgba(16,185,129,.2);color:#34d399;font-size:10px;font-weight:700;padding:4px 9px;border-radius:6px;display:none;font-family:'Syne',sans-serif;animation:popIn .2s var(--spring);}
+@keyframes popIn{0%{transform:scale(0.8);}100%{transform:scale(1);}}
+.pix-steps{display:flex;flex-direction:column;gap:9px;margin-bottom:18px;}
+.pix-step{display:flex;align-items:flex-start;gap:11px;font-size:12px;color:var(--muted2);line-height:1.5;}
+.step-num{width:22px;height:22px;min-width:22px;background:var(--orange-dim);border:1px solid rgba(255,98,0,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--orange);font-family:'Syne',sans-serif;flex-shrink:0;margin-top:1px;}
+.link-btn{background:none;border:none;color:var(--orange);font-size:13px;cursor:pointer;text-decoration:none;font-family:'DM Sans',sans-serif;font-weight:600;border-bottom:1px solid rgba(255,98,0,0.3);padding-bottom:1px;transition:all .2s;}
+.link-btn:hover{color:var(--orange2);border-color:var(--orange);}
+.empty-state{text-align:center;padding:24px 14px;color:var(--muted);font-size:13px;}
+.divider{height:1px;background:var(--border);margin:14px 0;}
+.adm-seg{display:flex;background:rgba(0,0,0,0.4);border-radius:var(--r-sm);padding:3px;margin-bottom:16px;border:1px solid var(--border);gap:2px;}
+.adm-tab{flex:1;background:none;border:none;color:var(--muted);padding:9px;font-size:12px;font-weight:700;font-family:'Syne',sans-serif;border-radius:9px;cursor:pointer;transition:all .22s var(--spring);}
+.adm-tab.active{background:rgba(167,139,250,0.15);color:var(--purple);border:1px solid rgba(167,139,250,0.25);}
+.neon-div{height:1px;background:linear-gradient(90deg,transparent,rgba(255,98,0,0.4),transparent);margin:16px 0;}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.fade-in{animation:fadeInUp 0.5s var(--ease) both;}
+.fade-in-1{animation-delay:0.05s;}
+.fade-in-2{animation-delay:0.12s;}
+.fade-in-3{animation-delay:0.19s;}
+.fade-in-4{animation-delay:0.26s;}
+.fade-in-5{animation-delay:0.33s;}
+
+/* EXTRATO */
+.extrato-wrap{background:linear-gradient(135deg,rgba(0,229,255,0.06) 0%,rgba(0,229,255,0.02) 100%);border:1px solid rgba(0,229,255,0.18);border-radius:var(--r-lg);padding:16px;margin-bottom:16px;position:relative;overflow:hidden;}
+.extrato-wrap::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,229,255,0.4),transparent);}
+.extrato-title{font-family:'Syne',sans-serif;font-weight:800;font-size:12px;color:var(--cyan);letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.extrato-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.extrato-item:last-child{border-bottom:none;}
+.extrato-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.extrato-dot-wait{background:#f87171;box-shadow:0 0 6px rgba(248,113,113,0.5);}
+.extrato-dot-analise{background:#facc15;box-shadow:0 0 6px rgba(250,204,21,0.5);}
+.extrato-dot-liberado{background:var(--green);box-shadow:0 0 6px rgba(0,230,118,0.5);}
+.extrato-info{flex:1;}
+.extrato-prod{font-size:12px;font-weight:700;color:var(--text);font-family:'Syne',sans-serif;}
+.extrato-date{font-size:10px;color:var(--muted);margin-top:1px;}
+.extrato-status{font-size:10px;font-weight:700;font-family:'Syne',sans-serif;letter-spacing:.3px;}
+.extrato-s-wait{color:#f87171;}
+.extrato-s-analise{color:#facc15;}
+.extrato-s-liberado{color:var(--green);}
+
+/* SYNC INDICATOR */
+.sync-badge{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:rgba(0,230,118,0.15);border:1px solid rgba(0,230,118,0.35);border-radius:50px;padding:6px 16px;font-size:11px;font-weight:700;color:var(--green);font-family:'Syne',sans-serif;z-index:400;opacity:0;transition:opacity .3s;pointer-events:none;letter-spacing:.3px;}
+.sync-badge.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="stars" id="stars-layer"></div>
+<div class="orb orb1" style="--od:7s;--odel:0s;"></div>
+<div class="orb orb2" style="--od:9s;--odel:1s;"></div>
+<div class="orb orb3" style="--od:11s;--odel:2s;"></div>
+<div class="sync-badge" id="sync-badge">✓ Atualizado!</div>
+<div class="app">
+  <div style="position:relative;z-index:50;">
+    <div class="status-bar">
+      <div class="s-time" id="s-clock">--:--</div>
+      <div class="s-right">
+        <div class="s-dot"></div>
+        <span class="s-label">ONLINE</span>
+      </div>
+    </div>
+    <div class="top-nav">
+      <div class="nav-left">
+        <button class="hbg" id="hbg-btn" onclick="toggleDD(event)" aria-label="Menu">
+          <div class="hb"></div><div class="hb"></div><div class="hb"></div>
+        </button>
+        <div>
+          <div class="logo">
+            <span class="logo-n">N</span><span class="logo-k">K</span><span class="logo-z">Z</span>
+            <span class="logo-store"> STORE</span>
+          </div>
+          <div class="logo-tag">Loja Digital Oficial</div>
+        </div>
+      </div>
+      <div class="avatar-pill" id="av-pill">
+        <div class="av-circle" id="av-char">V</div>
+        <span class="av-name" id="av-name">Visitante</span>
+        <div class="av-dot"></div>
+      </div>
+    </div>
+    <div class="dd-wrap" id="dd-menu">
+      <div class="dd-head">Menu Principal</div>
+      <button class="dd-item" onclick="showAccountData()">
+        <div class="dd-ico" style="background:rgba(99,179,237,.1);">👤</div>Minha Conta
+      </button>
+      <button class="dd-item" onclick="showStoreData()">
+        <div class="dd-ico" style="background:var(--orange-dim);">🏪</div>Dados da Loja
+      </button>
+      <button class="dd-item" onclick="openSupport();closeDD();">
+        <div class="dd-ico" style="background:rgba(0,229,255,.1);">💬</div>Suporte
+      </button>
+      <div class="dd-sep"></div>
+      <button class="dd-item red" onclick="resetSession();closeDD();">
+        <div class="dd-ico" style="background:rgba(255,107,107,.08);">🚪</div>Sair da Conta
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- GATEWAY -->
+    <div id="view-gateway" class="screen active">
+      <div class="fade-in fade-in-1" style="margin-bottom:6px;">
+        <div style="font-size:13px;color:var(--muted2);font-weight:500;">Bem-vindo à</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:32px;line-height:1.1;margin-bottom:6px;">
+          <span style="color:var(--text);">N</span><span class="gradient-text">K</span><span style="color:var(--text);">Z</span>
+          <span class="gradient-text"> STORE</span>
+        </div>
+        <div class="pg-sub">Produtos digitais de qualidade com entrega imediata</div>
+      </div>
+      <div class="delivery-banner fade-in fade-in-2">
+        <div class="delivery-icon">🚀</div>
+        <div class="delivery-text">
+          <div class="delivery-title">Entrega Rápida Garantida</div>
+          <div class="delivery-sub">Produto liberado em até <strong style="color:var(--green);">1 dia útil</strong> após confirmação</div>
+        </div>
+        <div class="delivery-badge">ATÉ 1 DIA</div>
+      </div>
+      <div class="fade-in fade-in-3">
+        <div class="seg-wrap">
+          <button id="tab-user" class="seg-btn active" onclick="switchRole('user')">👤 Cliente</button>
+          <button id="tab-adm" class="seg-btn" onclick="switchRole('manager')">⚡ Admin</button>
+        </div>
+      </div>
+      <div id="adm-auth-block" class="field fade-in" style="display:none;">
+        <label class="lbl" for="pass-inp">Chave de Acesso</label>
+        <input type="password" id="pass-inp" class="inp" placeholder="••••••••" onkeydown="if(event.key==='Enter')doGateway()">
+      </div>
+      <div class="err fade-in" id="auth-err">⚠ Chave incorreta ou expirada</div>
+      <div class="fade-in fade-in-4">
+        <button class="btn btn-primary" onclick="doGateway()">Entrar na Loja →</button>
+      </div>
+      <div class="neon-div" style="margin-top:20px;"></div>
+      <div class="fade-in fade-in-5" style="display:flex;justify-content:center;gap:18px;margin-top:14px;">
+        <div style="text-align:center;">
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--orange);">100%</div>
+          <div style="font-size:10px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;font-weight:600;">Seguro</div>
+        </div>
+        <div style="width:1px;background:var(--border);"></div>
+        <div style="text-align:center;">
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--cyan);">PIX</div>
+          <div style="font-size:10px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;font-weight:600;">Instantâneo</div>
+        </div>
+        <div style="width:1px;background:var(--border);"></div>
+        <div style="text-align:center;">
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--green);">24h</div>
+          <div style="font-size:10px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;font-weight:600;">Suporte</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ONBOARDING -->
+    <div id="view-onboarding" class="screen">
+      <div class="fade-in fade-in-1">
+        <div class="pg-title">Criar sua Conta</div>
+        <div class="pg-sub">Crie sua conta gratuita — acesso salvo em qualquer celular</div>
+      </div>
+      <div class="fade-in fade-in-2">
+        <div class="field">
+          <label class="lbl" for="reg-name">Seu Nome</label>
+          <input type="text" id="reg-name" class="inp" placeholder="Nome completo" autocomplete="name" onkeydown="if(event.key==='Enter')doRegister()">
+        </div>
+        <div class="field">
+          <label class="lbl" for="reg-email">Seu E-mail</label>
+          <input type="email" id="reg-email" class="inp" placeholder="email@exemplo.com" autocomplete="email" inputmode="email" onkeydown="if(event.key==='Enter')doRegister()">
+        </div>
+        <div class="field">
+          <label class="lbl" for="reg-pass">Criar Senha</label>
+          <input type="password" id="reg-pass" class="inp" placeholder="Mínimo 4 caracteres" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()">
+        </div>
+      </div>
+      <div class="delivery-banner fade-in fade-in-3" style="margin-bottom:16px;">
+        <div class="delivery-icon">📦</div>
+        <div class="delivery-text">
+          <div class="delivery-title">Entrega em até 1 dia</div>
+          <div class="delivery-sub">Após confirmar seu pagamento, liberamos em até 24h</div>
+        </div>
+        <div class="delivery-badge">RÁPIDO</div>
+      </div>
+      <div class="err" id="reg-err">⚠ Verifique os dados</div>
+      <div class="fade-in fade-in-4">
+        <button class="btn btn-primary" onclick="doRegister()">Criar Conta Grátis ✓</button>
+        <button class="btn btn-ghost mt8" onclick="showLogin()">Já tenho conta → Entrar</button>
+        <button class="btn btn-ghost" onclick="goTo('view-gateway')">← Voltar</button>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="view-login" class="screen">
+      <div class="fade-in fade-in-1">
+        <div class="pg-title">Entrar na Conta</div>
+        <div class="pg-sub">Suas compras ficam salvas — acesse de qualquer celular</div>
+      </div>
+      <div class="fade-in fade-in-2">
+        <div class="field">
+          <label class="lbl" for="login-email">E-mail</label>
+          <input type="email" id="login-email" class="inp" placeholder="email@exemplo.com" inputmode="email" autocomplete="email" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="field">
+          <label class="lbl" for="login-pass">Senha</label>
+          <input type="password" id="login-pass" class="inp" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+      </div>
+      <div class="err" id="login-err">⚠ E-mail ou senha incorretos</div>
+      <div class="fade-in fade-in-3">
+        <button class="btn btn-primary" onclick="doLogin()">Entrar →</button>
+        <button class="btn btn-ghost mt8" onclick="goTo('view-onboarding')">Não tenho conta → Cadastrar</button>
+        <button class="btn btn-ghost" onclick="goTo('view-gateway')">← Voltar</button>
+      </div>
+    </div>
+
+    <!-- CLIENT SHOP -->
+    <div id="view-client-shop" class="screen">
+      <div id="download-area" style="display:none;" class="fade-in">
+        <a id="dl-link" href="#" target="_blank" class="dl-banner">
+          <div class="dl-icon">🚀</div>
+          <div class="dl-text">
+            <div class="dl-title">Produto Liberado!</div>
+            <div class="dl-sub" id="dl-sub-text">Toque aqui para baixar agora</div>
+          </div>
+          <div class="dl-arrow">›</div>
+        </a>
+      </div>
+      <div class="delivery-banner fade-in fade-in-1">
+        <div class="delivery-icon">⚡</div>
+        <div class="delivery-text">
+          <div class="delivery-title">Entrega em até 1 dia útil</div>
+          <div class="delivery-sub">Confirmado o pagamento, liberamos seu acesso rapidinho!</div>
+        </div>
+        <div class="delivery-badge">ATÉ 1 DIA</div>
+      </div>
+      <div class="product-card fade-in fade-in-2">
+        <div class="prod-glow"></div>
+        <span class="prod-emoji" id="shop-emoji">✂️</span>
+        <div class="prod-badge" id="shop-badge">Licença Vitalícia</div>
+        <div class="prod-name" id="shop-title">CapCut Pro APK</div>
+        <div class="prod-price" id="shop-price">R$ 0,30</div>
+        <div class="prod-price-label">pagamento único · acesso imediato</div>
+      </div>
+      <!-- EXTRATO DO CLIENTE -->
+      <div class="extrato-wrap fade-in fade-in-3" id="extrato-section" style="display:none;">
+        <div class="extrato-title">📋 Extrato do Pedido</div>
+        <div id="extrato-list"></div>
+      </div>
+      <!-- APK DOWNLOAD -->
+      <div class="apk-download-section fade-in fade-in-3">
+        <div class="apk-header">
+          <div class="apk-icon">📲</div>
+          <div>
+            <div class="apk-label-title">Baixar nosso APK</div>
+            <div class="apk-label-sub">App NKZ Store para Android</div>
+          </div>
+        </div>
+        <div id="apk-btn-state">
+          <button class="btn btn-apk" onclick="startApkDownload()">📥 Baixar Nosso APK</button>
+        </div>
+        <div class="apk-timer-wrap" id="apk-timer-state">
+          <div class="apk-timer-text">🔓 Desbloqueando download...</div>
+          <div class="apk-timer-countdown" id="apk-countdown">5</div>
+          <div class="apk-timer-bar-bg">
+            <div class="apk-timer-bar" id="apk-bar"></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);text-align:center;">Aguarde o sistema liberar o arquivo</div>
+        </div>
+        <div id="apk-ready-state" style="display:none;">
+          <a id="apk-download-link" href="#" target="_blank" class="btn btn-apk-ready" style="display:block;text-align:center;text-decoration:none;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;letter-spacing:.5px;text-transform:uppercase;padding:16px;border-radius:var(--r-sm);">
+            ✅ Download Liberado — Baixar Agora!
+          </a>
+          <div style="text-align:center;margin-top:8px;">
+            <button class="btn-ghost" style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="resetApkBtn()">Baixar novamente</button>
+          </div>
+        </div>
+      </div>
+      <div class="why-section fade-in fade-in-4">
+        <div class="why-title">⭐ Por que comprar na NKZ Store?</div>
+        <div class="why-grid">
+          <div class="why-card"><div class="why-icon">⚡</div><div class="why-label">Entrega em 1 Dia</div><div class="why-desc">Produto liberado em até 1 dia após pagamento</div></div>
+          <div class="why-card"><div class="why-icon">🔒</div><div class="why-label">Compra Segura</div><div class="why-desc">Processo simples e transparente via Pix</div></div>
+          <div class="why-card"><div class="why-icon">💎</div><div class="why-label">Alta Qualidade</div><div class="why-desc">Produtos testados e funcionando 100%</div></div>
+          <div class="why-card"><div class="why-icon">💬</div><div class="why-label">Suporte Rápido</div><div class="why-desc">Atendimento ágil para qualquer dúvida</div></div>
+        </div>
+      </div>
+      <div class="trust-bar fade-in fade-in-5">
+        <div class="trust-item">✓ Verificado</div>
+        <div class="trust-item">✓ Confiável</div>
+        <div class="trust-item">✓ Original</div>
+      </div>
+      <div class="fade-in">
+        <button id="btn-acquire" class="btn btn-cyan" onclick="openPixDetails()">
+          <span>⚡ Comprar Agora</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="view-manager-panel" class="screen">
+      <div class="fade-in fade-in-1" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div class="pg-title mb8" style="margin-bottom:0;">⚡ Painel Admin</div>
+        <div style="background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.25);border-radius:50px;padding:4px 12px;font-size:10px;font-weight:700;color:var(--purple);font-family:'Syne',sans-serif;letter-spacing:.5px;">MODO ADM</div>
+      </div>
+      <div class="adm-seg fade-in fade-in-2">
+        <button id="adm-tab-config" class="adm-tab active" onclick="switchAdmTab('config')">⚙️ Config</button>
+        <button id="adm-tab-clients" class="adm-tab" onclick="switchAdmTab('clients')">👥 Clientes</button>
+        <button id="adm-tab-accounts" class="adm-tab" onclick="switchAdmTab('accounts')">🔑 Contas</button>
+      </div>
+
+      <!-- CONFIG TAB -->
+      <div id="adm-view-config" class="fade-in fade-in-3">
+        <div class="card">
+          <div class="sec-head">📦 Produto</div>
+          <div class="field-sm"><label class="lbl" style="font-size:9px;">Nome do Produto</label><input type="text" id="mgr-prod-name" class="inp-sm" placeholder="Ex: CapCut Pro APK"></div>
+          <div class="field-sm"><label class="lbl" style="font-size:9px;">Preço</label><input type="text" id="mgr-prod-price" class="inp-sm" placeholder="Ex: R$ 0,30"></div>
+          <div class="field-sm"><label class="lbl" style="font-size:9px;">Badge</label><input type="text" id="mgr-prod-badge" class="inp-sm" placeholder="Ex: Licença Vitalícia"></div>
+          <div class="field-sm"><label class="lbl" style="font-size:9px;">Emoji</label><input type="text" id="mgr-prod-emoji" class="inp-sm" placeholder="Ex: ✂️"></div>
+        </div>
+        <div class="card">
+          <div class="sec-head">💰 Pix & Recebedor</div>
+          <div class="field-sm"><label class="lbl" style="font-size:9px;">Chave Pix</label><input type="text" id="mgr-pix-key" class="inp-sm" placeholder="Chave Pix"></div>
+          <div class="field-sm"><label class="lbl" style="font-size:9px;">Nome do Titular</label><input type="text" id="mgr-name" class="inp-sm" placeholder="Nome completo"></div>
+          <div class="field-sm"><label class="lbl" style="font-size:9px;">CPF/CNPJ</label><input type="text" id="mgr-doc" class="inp-sm" placeholder="CPF ou CNPJ"></div>
+          <div class="field-sm"><label class="lbl" style="font-size:9px;">Banco</label><input type="text" id="mgr-bank" class="inp-sm" placeholder="Ex: Mercado Pago"></div>
+        </div>
+        <div class="card">
+          <div class="sec-head">🔗 Link do Produto Liberado</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5;">Link exibido quando o cliente tem o produto <strong style="color:var(--green);">liberado</strong> (botão azul no topo).</div>
+          <div class="field-sm"><input type="text" id="mgr-prod-link" class="inp-sm" placeholder="https://link-do-produto..."></div>
+        </div>
+        <div class="card">
+          <div class="sec-head">📲 Link do APK Store</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5;">Link do botão <strong style="color:var(--purple);">"Baixar Nosso APK"</strong> — app da NKZ Store.</div>
+          <div class="field-sm"><input type="text" id="mgr-apk-link" class="inp-sm" placeholder="https://link-do-apk..."></div>
+        </div>
+        <div class="succ" id="save-ok">✓ Configurações salvas e sincronizadas!</div>
+        <button class="btn btn-primary" style="padding:14px;" onclick="saveAdmin()">💾 Salvar & Sincronizar Agora</button>
+      </div>
+
+      <!-- CLIENTS TAB -->
+      <div id="adm-view-clients" style="display:none;" class="fade-in">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div class="sec-head" style="margin-bottom:0;">Clientes · Pedidos</div>
+            <button onclick="renderAdminTable()" style="background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.2);color:var(--cyan);border-radius:8px;padding:5px 10px;font-size:10px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;">↻ Atualizar</button>
+          </div>
+          <div class="t-wrap">
+            <table class="adm-table">
+              <thead><tr><th>Usuário</th><th>Status</th><th>Ação</th></tr></thead>
+              <tbody id="adm-rows"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="empty-log" style="display:none;">
+            <div style="font-size:28px;margin-bottom:8px;">👥</div>Nenhum cliente ainda
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN ACCOUNTS TAB -->
+      <div id="adm-view-accounts" style="display:none;" class="fade-in">
+        <div class="card">
+          <div class="sec-head">Criar Conta Admin</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.5;">Crie contas de administrador adicionais. Acesso de qualquer celular com a senha cadastrada.</div>
+          <div class="field-sm"><label class="lbl" style="font-size:9px;">Nome do Administrador</label><input type="text" id="new-adm-name" class="inp-sm" placeholder="Ex: Gerente Loja"></div>
+          <div class="field-sm"><label class="lbl" style="font-size:9px;">Senha de Acesso</label><input type="password" id="new-adm-pass" class="inp-sm" placeholder="Mínimo 4 caracteres"></div>
+          <div class="field-sm"><label class="lbl" style="font-size:9px;">Confirmar Senha</label><input type="password" id="new-adm-pass2" class="inp-sm" placeholder="Repita a senha"></div>
+          <div class="err" id="adm-create-err" style="margin-top:8px;">⚠ Erro</div>
+          <div class="succ" id="adm-create-ok" style="margin-top:8px;">✓ Conta admin criada!</div>
+          <button class="btn btn-purple mt8" style="padding:12px;" onclick="createAdminAccount()">🔑 Criar Conta Admin</button>
+        </div>
+        <div class="card">
+          <div class="sec-head">Contas Admin Existentes</div>
+          <div id="adm-accounts-list">
+            <div class="empty-state" style="padding:14px 0;"><div style="font-size:22px;margin-bottom:6px;">🔑</div>Nenhuma conta admin extra criada</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <button class="btn btn-slate" onclick="resetSession()">← Sair do Módulo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PIX DETAILS -->
+<div class="overlay" id="ov-pix-details" onclick="ovClick(event,'ov-pix-details')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Confirmar Pedido</div>
+    <div class="modal-sub">Verifique os dados antes de pagar</div>
+    <div class="info-box">
+      <div class="info-row"><span class="ir-label">Produto</span><span class="ir-val" id="lbl-prod">—</span></div>
+      <div class="info-row"><span class="ir-label">Valor</span><span class="ir-val" id="lbl-val" style="color:var(--orange);">—</span></div>
+      <div class="info-row"><span class="ir-label">Beneficiário</span><span class="ir-val" id="lbl-name">—</span></div>
+      <div class="info-row" style="border:none;"><span class="ir-label">Banco</span><span class="ir-val" id="lbl-bank">—</span></div>
+    </div>
+    <div style="background:rgba(0,230,118,0.06);border:1px solid rgba(0,230,118,0.2);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px;">
+      <span style="font-size:18px;">📦</span>
+      <span style="font-size:12px;color:var(--muted2);line-height:1.4;">Entrega em até <strong style="color:var(--green);">1 dia útil</strong> após confirmação do pagamento</span>
+    </div>
+    <button class="btn btn-cyan" onclick="openPix()">Gerar Chave Pix →</button>
+    <button class="btn btn-ghost mt8" onclick="closeOv('ov-pix-details')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL: PIX CODE -->
+<div class="overlay" id="ov-pix" onclick="ovClick(event,'ov-pix')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Pague via Pix 🔐</div>
+    <div class="modal-sub">Copie a chave e pague no seu banco</div>
+    <div class="pix-steps">
+      <div class="pix-step"><div class="step-num">1</div><span>Copie a chave Pix abaixo</span></div>
+      <div class="pix-step"><div class="step-num">2</div><span>Abra seu banco e faça o Pix para a chave copiada</span></div>
+      <div class="pix-step"><div class="step-num">3</div><span>Volte aqui e toque em "Já paguei" — liberamos em até 1 dia!</span></div>
+    </div>
+    <div class="pix-box">
+      <span id="pix-key-display">—</span>
+      <span class="pix-copied" id="pix-copied-lbl">✓ Copiado!</span>
+    </div>
+    <button class="btn btn-cyan" onclick="copyPix()">📋 Copiar Chave Pix</button>
+    <div style="text-align:center;margin-top:16px;">
+      <button class="link-btn" onclick="markPaid()">Já realizei o pagamento →</button>
+    </div>
+    <button class="btn btn-ghost mt8" onclick="closeOv('ov-pix')">Voltar</button>
+  </div>
+</div>
+
+<!-- MODAL: DATA VIEW -->
+<div class="overlay" id="ov-data" onclick="ovClick(event,'ov-data')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="data-title">Dados</div>
+    <div class="info-box"><div id="data-content"></div></div>
+    <button class="btn btn-primary" onclick="closeOv('ov-data')">Fechar</button>
+  </div>
+</div>
+
+<!-- MODAL: SUPPORT -->
+<div class="overlay" id="ov-support" onclick="ovClick(event,'ov-support')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
+      <div style="width:44px;height:44px;background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.2);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">💬</div>
+      <div>
+        <div class="modal-title" style="margin-bottom:0;">Suporte NKZ</div>
+        <div style="font-size:12px;color:var(--muted2);">Atendimento rápido e eficiente</div>
+      </div>
+    </div>
+    <div class="neon-div"></div>
+    <div style="background:rgba(0,229,255,0.05);border:1px solid rgba(0,229,255,0.15);border-radius:var(--r-md);padding:16px;margin-bottom:18px;">
+      <div style="font-size:12px;color:var(--muted2);margin-bottom:10px;line-height:1.5;">Precisa de ajuda? Entre em contato diretamente com o suporte pelo Telegram:</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,0.3);border:1px solid var(--border2);border-radius:var(--r-sm);padding:12px 14px;">
+        <div>
+          <div style="font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:3px;font-family:'Syne',sans-serif;">Telegram</div>
+          <div style="font-family:monospace;font-size:15px;color:var(--cyan);font-weight:700;">ttk:.nickcx8</div>
+        </div>
+        <button onclick="copySupportLink()" style="background:rgba(0,229,255,0.12);border:1px solid rgba(0,229,255,0.25);color:var(--cyan);border-radius:var(--r-xs);padding:8px 14px;font-size:11px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all .2s;letter-spacing:.3px;">Copiar</button>
+      </div>
+      <div id="support-copied" style="display:none;font-size:11px;color:#34d399;font-weight:600;margin-top:8px;text-align:center;">✓ Link copiado!</div>
+    </div>
+    <div style="background:rgba(255,98,0,0.05);border:1px solid rgba(255,98,0,0.15);border-radius:var(--r-md);padding:14px;margin-bottom:18px;">
+      <div style="font-size:11px;color:var(--muted2);display:flex;gap:8px;align-items:flex-start;line-height:1.5;">
+        <span style="font-size:14px;">⏰</span>
+        <span>Nosso suporte responde em até <strong style="color:var(--orange);">2 horas</strong> no horário comercial.</span>
+      </div>
+    </div>
+    <button class="btn btn-cyan" onclick="openTelegramSupport()">📱 Abrir Telegram</button>
+    <button class="btn btn-ghost mt8" onclick="closeOv('ov-support')">Fechar</button>
+  </div>
+</div>
+
+<script>
+/* ========== STARS ========== */
+(function(){
+  const l=document.getElementById('stars-layer');
+  for(let i=0;i<110;i++){
+    const s=document.createElement('div');s.className='star';
+    s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+    s.style.setProperty('--d',(3+Math.random()*6)+'s');
+    s.style.setProperty('--dl',(Math.random()*8)+'s');
+    s.style.setProperty('--p',(0.15+Math.random()*0.55).toString());
+    l.appendChild(s);
+  }
+})();
+
+/* ========== CLOCK ========== */
+function tick(){
+  const n=new Date();
+  document.getElementById('s-clock').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+}
+tick();setInterval(tick,10000);
+
+/* ========== STORAGE LAYER ========== */
+const P='nkz_v3_';
+
+function sg(key,fallback){
+  try{const v=localStorage.getItem(P+key);return v!==null?JSON.parse(v):fallback;}
+  catch(e){return fallback;}
+}
+function ss(key,val){
+  try{localStorage.setItem(P+key,JSON.stringify(val));broadcastChange(key);}
+  catch(e){}
+}
+
+/* Defaults */
+const DEFAULTS={
+  owner:{nome:'Carlos Eduardo Silva',documento:'***.482.198-**',banco:'Mercado Pago IP LTDA'},
+  pix_key:'6126b535-22e2-4900-913a-db5730fedb69',
+  apk_link:'https://www.mediafire.com/file/kt6kssdxexc47wm/NKZ.apk/file',
+  prod_link:'https://www.mediafire.com/file/kt6kssdxexc47wm/NKZ.apk/file',
+  prod_name:'CapCut Pro APK',
+  prod_price:'R$ 0,30',
+  prod_badge:'Licença Vitalícia',
+  prod_emoji:'✂️'
+};
+
+function getOwner(){return sg('owner',DEFAULTS.owner);}
+function setOwner(o){ss('owner',o);}
+function getPixKey(){return sg('pix_key',DEFAULTS.pix_key);}
+function setPixKey(k){ss('pix_key',k);}
+function getApkLink(){return sg('apk_link',DEFAULTS.apk_link);}
+function setApkLink(l){ss('apk_link',l);}
+function getProdLink(){return sg('prod_link',DEFAULTS.prod_link);}
+function setProdLink(l){ss('prod_link',l);}
+function getProdName(){return sg('prod_name',DEFAULTS.prod_name);}
+function setProdName(v){ss('prod_name',v);}
+function getProdPrice(){return sg('prod_price',DEFAULTS.prod_price);}
+function setProdPrice(v){ss('prod_price',v);}
+function getProdBadge(){return sg('prod_badge',DEFAULTS.prod_badge);}
+function setProdBadge(v){ss('prod_badge',v);}
+function getProdEmoji(){return sg('prod_emoji',DEFAULTS.prod_emoji);}
+function setProdEmoji(v){ss('prod_emoji',v);}
+function getAdminAccounts(){return sg('adm_accounts',[]);}
+function setAdminAccounts(a){ss('adm_accounts',a);}
+function getAllUsers(){return sg('users',{});}
+function saveAllUsers(db){ss('users',db);}
+function getUserByEmail(email){const db=getAllUsers();return db[email.toLowerCase()]||null;}
+function upsertUser(user){
+  const db=getAllUsers();
+  db[user.email.toLowerCase()]=user;
+  saveAllUsers(db);
+  broadcastChange('users');
+}
+function getSession(){return sg('session',null);}
+function setSession(email){ss('session',email);}
+function clearSession(){ss('session',null);}
+
+/* ========== BROADCAST CHANNEL — SYNC REAL ========== */
+let bc=null;
+try{bc=new BroadcastChannel('nkz_sync');}catch(e){}
+
+function broadcastChange(key){
+  if(bc){try{bc.postMessage({key,ts:Date.now()});}catch(e){}}
+}
+
+if(bc){
+  bc.onmessage=function(e){
+    const key=e.data&&e.data.key;
+    /* Atualiza produto na tela do cliente */
+    applyStoreConfig();
+    if(activeUser){
+      const fresh=getUserByEmail(activeUser.email);
+      if(fresh){
+        const oldStatus=activeUser.faturamento;
+        activeUser=fresh;
+        if(fresh.faturamento!==oldStatus){
+          syncProfile();
+          renderExtrato();
+          if(fresh.faturamento==='liberado') showSyncBadge('🎉 Produto liberado!');
+          else showSyncBadge('✓ Status atualizado!');
+        }
+      }
+    }
+    if(document.getElementById('adm-view-clients').style.display!=='none'){
+      renderAdminTable();
+    }
+  };
+}
+
+/* Polling fallback (para mesma aba / browsers sem BroadcastChannel) */
+setInterval(function(){
+  if(activeUser){
+    const fresh=getUserByEmail(activeUser.email);
+    if(fresh&&fresh.faturamento!==activeUser.faturamento){
+      activeUser=fresh;
+      syncProfile();
+      renderExtrato();
+      if(fresh.faturamento==='liberado') showSyncBadge('🎉 Produto liberado!');
+    }
+  }
+  applyStoreConfig();
+},3000);
+
+function showSyncBadge(msg){
+  const b=document.getElementById('sync-badge');
+  b.textContent=msg||'✓ Atualizado!';
+  b.classList.add('show');
+  setTimeout(()=>b.classList.remove('show'),2800);
+}
+
+/* ========== APPLY STORE CONFIG ========== */
+function applyStoreConfig(){
+  document.getElementById('shop-title').textContent=getProdName();
+  document.getElementById('shop-price').textContent=getProdPrice();
+  document.getElementById('shop-badge').textContent=getProdBadge();
+  document.getElementById('shop-emoji').textContent=getProdEmoji();
+  const apkLink=getApkLink();
+  const apkReady=document.getElementById('apk-download-link');
+  if(apkReady) apkReady.href=apkLink;
+  const dlLink=document.getElementById('dl-link');
+  if(dlLink) dlLink.href=getProdLink();
+}
+
+/* ========== SESSION ========== */
+let selectedRole='user';
+let activeUser=null;
+
+(function initSession(){
+  const email=getSession();
+  if(email) activeUser=getUserByEmail(email);
+  applyStoreConfig();
+})();
+
+/* ========== DROPDOWN ========== */
+const hbg=document.getElementById('hbg-btn');
+const ddm=document.getElementById('dd-menu');
+function toggleDD(e){e.stopPropagation();ddm.classList.contains('open')?closeDD():openDD();}
+function openDD(){ddm.classList.add('open');hbg.classList.add('open');}
+function closeDD(){ddm.classList.remove('open');hbg.classList.remove('open');}
+document.addEventListener('click',function(e){if(!hbg.contains(e.target)&&!ddm.contains(e.target))closeDD();});
+
+/* ========== OVERLAYS ========== */
+function openOv(id){document.getElementById(id).classList.add('open');}
+function closeOv(id){document.getElementById(id).classList.remove('open');}
+function ovClick(e,id){if(e.target===document.getElementById(id))closeOv(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ========== EXTRATO DO CLIENTE ========== */
+function renderExtrato(){
+  const sec=document.getElementById('extrato-section');
+  const list=document.getElementById('extrato-list');
+  if(!activeUser){sec.style.display='none';return;}
+  sec.style.display='block';
+  const st=activeUser.faturamento||'pendente';
+  const statusMap={
+    pendente:{dot:'extrato-dot-wait',label:'Aguardando Pagamento',cls:'extrato-s-wait'},
+    analise:{dot:'extrato-dot-analise',label:'Pagamento em Análise',cls:'extrato-s-analise'},
+    liberado:{dot:'extrato-dot-liberado',label:'✅ Produto Liberado',cls:'extrato-s-liberado'}
+  };
+  const s=statusMap[st]||statusMap.pendente;
+  const prod=getProdName();
+  const price=getProdPrice();
+  const date=activeUser.criadoEm||new Date().toLocaleDateString('pt-BR');
+  list.innerHTML=`
+    <div class="extrato-item">
+      <div class="extrato-dot ${s.dot}"></div>
+      <div class="extrato-info">
+        <div class="extrato-prod">${esc(prod)} — ${esc(price)}</div>
+        <div class="extrato-date">Pedido em ${esc(date)}</div>
+      </div>
+      <div class="extrato-status ${s.cls}">${s.label}</div>
+    </div>
+  `;
+}
+
+/* ========== PERFIL ========== */
+function syncProfile(){
+  const ac=document.getElementById('av-char');
+  const an=document.getElementById('av-name');
+  if(activeUser){
+    const fresh=getUserByEmail(activeUser.email);
+    if(fresh) activeUser=fresh;
+    ac.textContent=activeUser.nome.charAt(0).toUpperCase();
+    an.textContent=activeUser.nome.split(' ')[0];
+    if(activeUser.faturamento==='liberado'){
+      document.getElementById('download-area').style.display='block';
+      document.getElementById('btn-acquire').style.display='none';
+      document.getElementById('dl-link').href=getProdLink();
+      document.getElementById('dl-sub-text').textContent='Toque aqui para baixar agora';
+    } else {
+      document.getElementById('download-area').style.display='none';
+      document.getElementById('btn-acquire').style.display='block';
+    }
+  } else {
+    ac.textContent='V';an.textContent='Visitante';
+    document.getElementById('download-area').style.display='none';
+    document.getElementById('btn-acquire').style.display='block';
+  }
+  applyStoreConfig();
+  renderExtrato();
+}
+
+/* ========== ROLE SWITCH ========== */
+function switchRole(r){
+  selectedRole=r;
+  document.getElementById('tab-user').classList.toggle('active',r==='user');
+  document.getElementById('tab-adm').classList.toggle('active',r==='manager');
+  document.getElementById('adm-auth-block').style.display=r==='manager'?'block':'none';
+  document.getElementById('auth-err').style.display='none';
+  if(r==='manager'){
+    document.getElementById('av-char').textContent='⚡';
+    document.getElementById('av-name').textContent='Admin';
+  } else syncProfile();
+}
+
+/* ========== SCREEN TRANSITION ========== */
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>{
+    s.style.opacity='0';s.style.transform='translateY(18px) scale(0.99)';
+    setTimeout(()=>s.classList.remove('active'),220);
+  });
+  setTimeout(()=>{
+    const t=document.getElementById(id);
+    t.classList.add('active');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      t.style.opacity='1';t.style.transform='translateY(0) scale(1)';
+    }));
+    window.scrollTo({top:0,behavior:'smooth'});
+  },240);
+}
+
+/* ========== GATEWAY ========== */
+function doGateway(){
+  if(selectedRole==='manager'){
+    const passInput=document.getElementById('pass-inp').value;
+    const admAccounts=getAdminAccounts();
+    const masterPass='1818';
+    const isValid=passInput===masterPass||admAccounts.some(a=>a.pass===passInput);
+    if(isValid){
+      loadAdminForm();
+      renderAdminTable();
+      renderAdminAccounts();
+      goTo('view-manager-panel');
+    } else {
+      const e=document.getElementById('auth-err');e.style.display='block';
+      const pi=document.getElementById('pass-inp');
+      pi.style.borderColor='rgba(255,107,107,.5)';pi.style.boxShadow='0 0 0 3px rgba(255,107,107,0.1)';
+      setTimeout(()=>{pi.style.borderColor='';pi.style.boxShadow='';},2000);
+    }
+  } else {
+    if(activeUser) goTo('view-client-shop');
+    else goTo('view-onboarding');
+  }
+}
+
+function loadAdminForm(){
+  const o=getOwner();
+  document.getElementById('mgr-name').value=o.nome||'';
+  document.getElementById('mgr-doc').value=o.documento||'';
+  document.getElementById('mgr-bank').value=o.banco||'';
+  document.getElementById('mgr-prod-name').value=getProdName();
+  document.getElementById('mgr-prod-price').value=getProdPrice();
+  document.getElementById('mgr-prod-badge').value=getProdBadge();
+  document.getElementById('mgr-prod-emoji').value=getProdEmoji();
+  document.getElementById('mgr-pix-key').value=getPixKey();
+  document.getElementById('mgr-apk-link').value=getApkLink();
+  document.getElementById('mgr-prod-link').value=getProdLink();
+}
+
+/* ========== REGISTER ========== */
+function doRegister(){
+  const name=document.getElementById('reg-name').value.trim();
+  const email=document.getElementById('reg-email').value.trim().toLowerCase();
+  const pass=document.getElementById('reg-pass').value;
+  const err=document.getElementById('reg-err');
+  if(name.length<2){err.textContent='⚠ Nome muito curto';err.style.display='block';return;}
+  if(!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)){err.textContent='⚠ E-mail inválido';err.style.display='block';return;}
+  if(pass.length<4){err.textContent='⚠ Senha precisa ter ao menos 4 caracteres';err.style.display='block';return;}
+  err.style.display='none';
+  const existing=getUserByEmail(email);
+  if(existing){err.textContent='⚠ E-mail já cadastrado. Faça login.';err.style.display='block';return;}
+  activeUser={nome:name,email:email,senha:pass,faturamento:'pendente',criadoEm:new Date().toLocaleDateString('pt-BR')};
+  upsertUser(activeUser);
+  setSession(email);
+  syncProfile();
+  goTo('view-client-shop');
+}
+
+/* ========== LOGIN ========== */
+function showLogin(){goTo('view-login');}
+function doLogin(){
+  const email=document.getElementById('login-email').value.trim().toLowerCase();
+  const pass=document.getElementById('login-pass').value;
+  const err=document.getElementById('login-err');
+  const u=getUserByEmail(email);
+  if(u&&u.senha===pass){
+    err.style.display='none';
+    activeUser=u;
+    setSession(email);
+    syncProfile();
+    goTo('view-client-shop');
+  } else {
+    err.style.display='block';
+  }
+}
+
+/* ========== PIX FLOW ========== */
+function openPixDetails(){
+  const o=getOwner();
+  document.getElementById('lbl-prod').textContent=getProdName();
+  document.getElementById('lbl-val').textContent=getProdPrice();
+  document.getElementById('lbl-name').textContent=o.nome;
+  document.getElementById('lbl-bank').textContent=o.banco;
+  openOv('ov-pix-details');
+}
+function openPix(){
+  closeOv('ov-pix-details');
+  document.getElementById('pix-key-display').textContent=getPixKey();
+  openOv('ov-pix');
+}
+function copyPix(){
+  const key=getPixKey();
+  navigator.clipboard.writeText(key).then(()=>{
+    const l=document.getElementById('pix-copied-lbl');l.style.display='block';
+    setTimeout(()=>l.style.display='none',2500);
+  }).catch(()=>{
+    const r=document.createRange();r.selectNode(document.getElementById('pix-key-display'));
+    window.getSelection().removeAllRanges();window.getSelection().addRange(r);
+  });
+}
+function markPaid(){
+  if(!activeUser){alert('Sessão expirada. Faça login novamente.');return;}
+  if(activeUser.faturamento!=='liberado'){
+    activeUser.faturamento='analise';
+    upsertUser(activeUser);
+  }
+  closeOv('ov-pix');
+  syncProfile();
+  renderExtrato();
+  alert('✓ Pagamento enviado para análise!\nLiberaremos seu acesso em até 1 dia útil.');
+}
+
+/* ========== DOWNLOAD APK — Timer 5s ========== */
+let apkTimerRunning=false;
+function startApkDownload(){
+  if(apkTimerRunning)return;
+  apkTimerRunning=true;
+  document.getElementById('apk-btn-state').style.display='none';
+  const timerWrap=document.getElementById('apk-timer-state');
+  timerWrap.style.display='flex';
+  const bar=document.getElementById('apk-bar');
+  const countdown=document.getElementById('apk-countdown');
+  let secs=5;
+  bar.style.width='100%';
+  countdown.textContent=secs;
+  const t=setInterval(()=>{
+    secs--;
+    countdown.textContent=secs;
+    bar.style.width=(secs/5*100)+'%';
+    if(secs<=0){
+      clearInterval(t);
+      timerWrap.style.display='none';
+      const link=getApkLink();
+      document.getElementById('apk-download-link').href=link;
+      document.getElementById('apk-ready-state').style.display='block';
+      setTimeout(()=>{window.open(link,'_blank');},200);
+    }
+  },1000);
+}
+function resetApkBtn(){
+  apkTimerRunning=false;
+  document.getElementById('apk-btn-state').style.display='block';
+  document.getElementById('apk-timer-state').style.display='none';
+  document.getElementById('apk-ready-state').style.display='none';
+  document.getElementById('apk-bar').style.width='100%';
+  document.getElementById('apk-countdown').textContent='5';
+}
+
+/* ========== ADMIN SAVE ========== */
+function saveAdmin(){
+  const title=document.getElementById('mgr-prod-name').value.trim();
+  const price=document.getElementById('mgr-prod-price').value.trim();
+  const badge=document.getElementById('mgr-prod-badge').value.trim();
+  const emoji=document.getElementById('mgr-prod-emoji').value.trim();
+  const pixKey=document.getElementById('mgr-pix-key').value.trim();
+  const apkLink=document.getElementById('mgr-apk-link').value.trim();
+  const prodLink=document.getElementById('mgr-prod-link').value.trim();
+  if(title) setProdName(title);
+  if(price) setProdPrice(price);
+  if(badge) setProdBadge(badge);
+  if(emoji) setProdEmoji(emoji);
+  if(pixKey) setPixKey(pixKey);
+  if(apkLink) setApkLink(apkLink);
+  if(prodLink) setProdLink(prodLink);
+  setOwner({
+    nome:document.getElementById('mgr-name').value,
+    documento:document.getElementById('mgr-doc').value,
+    banco:document.getElementById('mgr-bank').value
+  });
+  applyStoreConfig();
+  broadcastChange('all');
+  const ok=document.getElementById('save-ok');
+  ok.style.display='block';
+  setTimeout(()=>ok.style.display='none',3000);
+  showSyncBadge('💾 Salvo e sincronizado!');
+}
+
+/* ========== ADMIN TABLE ========== */
+function releaseProduct(email){
+  const u=getUserByEmail(email);
+  if(u){u.faturamento='liberado';upsertUser(u);}
+  if(activeUser&&activeUser.email.toLowerCase()===email.toLowerCase()){
+    activeUser.faturamento='liberado';
+    syncProfile();
+    renderExtrato();
+  }
+  renderAdminTable();
+  showSyncBadge('✅ Produto liberado!');
+}
+function revokeProduct(email){
+  const u=getUserByEmail(email);
+  if(u){u.faturamento='pendente';upsertUser(u);}
+  renderAdminTable();
+  showSyncBadge('↩ Acesso revogado');
+}
+
+function renderAdminTable(){
+  const tbody=document.getElementById('adm-rows');
+  const empty=document.getElementById('empty-log');
+  tbody.innerHTML='';
+  const db=getAllUsers();
+  const users=Object.values(db);
+  if(!users.length){empty.style.display='block';return;}
+  empty.style.display='none';
+  users.forEach(d=>{
+    let badge='',action='';
+    if(d.faturamento==='liberado'){
+      badge=`<span class="badge b-done">✅ Liberado</span>`;
+      action=`<button class="rel-btn rb-red" onclick="revokeProduct('${esc(d.email)}')">Revogar</button>`;
+    } else if(d.faturamento==='analise'){
+      badge=`<span class="badge b-rev">🔄 Análise</span>`;
+      action=`<button class="rel-btn rb-green" onclick="releaseProduct('${esc(d.email)}')">Liberar</button>`;
+    } else {
+      badge=`<span class="badge b-wait">⏳ Aguard.</span>`;
+      action=`<button class="rel-btn rb-green" onclick="releaseProduct('${esc(d.email)}')">Liberar</button>`;
+    }
+    const row=document.createElement('tr');
+    row.innerHTML=`<td><div style="font-weight:600;font-size:12px;">${esc(d.nome)}</div><div style="font-size:10px;color:var(--muted);margin-top:1px;">${esc(d.email)}</div></td><td>${badge}</td><td>${action}</td>`;
+    tbody.appendChild(row);
+  });
+}
+
+/* ========== ADMIN ACCOUNTS ========== */
+function createAdminAccount(){
+  const name=document.getElementById('new-adm-name').value.trim();
+  const pass=document.getElementById('new-adm-pass').value;
+  const pass2=document.getElementById('new-adm-pass2').value;
+  const err=document.getElementById('adm-create-err');
+  const ok=document.getElementById('adm-create-ok');
+  err.style.display='none';ok.style.display='none';
+  if(name.length<2){err.textContent='⚠ Nome muito curto';err.style.display='block';return;}
+  if(pass.length<4){err.textContent='⚠ Senha muito curta';err.style.display='block';return;}
+  if(pass!==pass2){err.textContent='⚠ Senhas não coincidem';err.style.display='block';return;}
+  if(pass==='1818'){err.textContent='⚠ Não use a senha master';err.style.display='block';return;}
+  let accounts=getAdminAccounts();
+  if(accounts.some(a=>a.pass===pass)){err.textContent='⚠ Senha já em uso';err.style.display='block';return;}
+  accounts.push({name:name,pass:pass,createdAt:new Date().toLocaleDateString('pt-BR')});
+  setAdminAccounts(accounts);
+  document.getElementById('new-adm-name').value='';
+  document.getElementById('new-adm-pass').value='';
+  document.getElementById('new-adm-pass2').value='';
+  ok.style.display='block';setTimeout(()=>ok.style.display='none',3000);
+  renderAdminAccounts();
+}
+function deleteAdminAccount(idx){
+  let accounts=getAdminAccounts();accounts.splice(idx,1);
+  setAdminAccounts(accounts);renderAdminAccounts();
+}
+function renderAdminAccounts(){
+  const container=document.getElementById('adm-accounts-list');
+  const accounts=getAdminAccounts();
+  if(!accounts.length){
+    container.innerHTML=`<div class="empty-state" style="padding:14px 0;"><div style="font-size:22px;margin-bottom:6px;">🔑</div>Nenhuma conta admin extra criada</div>`;
+    return;
+  }
+  container.innerHTML=accounts.map((a,i)=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+      <div>
+        <div style="font-weight:600;font-size:13px;color:var(--text);">${esc(a.name)}</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:2px;">Criado em ${esc(a.createdAt)}</div>
+      </div>
+      <button onclick="deleteAdminAccount(${i})" style="background:rgba(255,107,107,0.1);border:1px solid rgba(255,107,107,0.2);color:#f87171;border-radius:7px;padding:5px 10px;font-size:10px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;">Remover</button>
+    </div>
+  `).join('');
+}
+
+/* ========== ADM TAB SWITCH ========== */
+function switchAdmTab(tab){
+  ['config','clients','accounts'].forEach(t=>{
+    document.getElementById('adm-tab-'+t).classList.toggle('active',t===tab);
+    document.getElementById('adm-view-'+t).style.display=t===tab?'block':'none';
+  });
+  if(tab==='clients') renderAdminTable();
+  if(tab==='accounts') renderAdminAccounts();
+}
+
+/* ========== DATA MODALS ========== */
+function showAccountData(){
+  closeDD();
+  document.getElementById('data-title').textContent='Minha Conta';
+  const c=document.getElementById('data-content');
+  if(activeUser){
+    const st=activeUser.faturamento==='liberado'?'✅ Liberado':activeUser.faturamento==='analise'?'🔄 Em análise':'⏳ Aguardando pagamento';
+    const stColor=activeUser.faturamento==='liberado'?'var(--green)':activeUser.faturamento==='analise'?'#facc15':'#f87171';
+    c.innerHTML=`
+      <div class="info-row"><span class="ir-label">Nome</span><span class="ir-val">${esc(activeUser.nome)}</span></div>
+      <div class="info-row"><span class="ir-label">E-mail</span><span class="ir-val" style="font-size:11px;">${esc(activeUser.email)}</span></div>
+      <div class="info-row"><span class="ir-label">Cadastro</span><span class="ir-val">${esc(activeUser.criadoEm||'—')}</span></div>
+      <div class="info-row"><span class="ir-label">Produto</span><span class="ir-val">${esc(getProdName())}</span></div>
+      <div class="info-row"><span class="ir-label">Status</span><span class="ir-val" style="color:${stColor};">${st}</span></div>
+      <div class="info-row" style="border:none;"><span class="ir-label">Sessão</span><span class="ir-val" style="color:var(--cyan);">Ativa ✓</span></div>
+    `;
+  } else {
+    c.innerHTML=`<div class="info-row" style="border:none;"><span style="color:#f87171;font-size:13px;">Nenhuma conta conectada</span></div>`;
+  }
+  openOv('ov-data');
+}
+function showStoreData(){
+  closeDD();
+  const o=getOwner();
+  document.getElementById('data-title').textContent='NKZ Store';
+  document.getElementById('data-content').innerHTML=`
+    <div class="info-row"><span class="ir-label">Produto</span><span class="ir-val">${esc(getProdName())}</span></div>
+    <div class="info-row"><span class="ir-label">Valor</span><span class="ir-val" style="color:var(--orange);">${esc(getProdPrice())}</span></div>
+    <div class="info-row"><span class="ir-label">Titular</span><span class="ir-val">${esc(o.nome)}</span></div>
+    <div class="info-row" style="border:none;"><span class="ir-label">Banco</span><span class="ir-val">${esc(o.banco)}</span></div>
+  `;
+  openOv('ov-data');
+}
+function openSupport(){openOv('ov-support');}
+function copySupportLink(){
+  navigator.clipboard.writeText('ttk:.nickcx8').then(()=>{
+    const el=document.getElementById('support-copied');el.style.display='block';
+    setTimeout(()=>el.style.display='none',2500);
+  }).catch(()=>{});
+}
+function openTelegramSupport(){window.open('https://t.me/nickcx8','_blank');}
+
+/* ========== RESET ========== */
+function resetSession(){
+  activeUser=null;clearSession();
+  ['pass-inp','reg-name','reg-email','reg-pass','login-email','login-pass'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  ['auth-err','reg-err','login-err'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.style.display='none';
+  });
+  selectedRole='user';
+  document.getElementById('tab-user').classList.add('active');
+  document.getElementById('tab-adm').classList.remove('active');
+  document.getElementById('adm-auth-block').style.display='none';
+  resetApkBtn();
+  syncProfile();
+  goTo('view-gateway');
+}
+
+/* ========== INIT ========== */
+syncProfile();
+if(activeUser) goTo('view-client-shop');
+</script>
+</body>
+</html>
